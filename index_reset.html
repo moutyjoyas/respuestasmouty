@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Respuestas rápidas · Mouty (Reset)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f7;
+      color: #111;
+    }
+    header {
+      background: #111;
+      color: #f5f5f7;
+      padding: 1.5rem 1rem;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+    header p {
+      margin: .25rem 0 0;
+      font-size: .9rem;
+      opacity: .8;
+    }
+    main {
+      max-width: 900px;
+      margin: 1.5rem auto 2rem;
+      padding: 0 1rem;
+    }
+    .notice {
+      font-size: 0.8rem;
+      color: #666;
+      margin: 0.5rem 0 1.5rem;
+      text-align: center;
+    }
+    .search-box {
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      margin-bottom: 1.5rem;
+    }
+    .search-box label {
+      font-size: .85rem;
+      font-weight: 500;
+    }
+    .search-row {
+      display: flex;
+      gap: .5rem;
+    }
+    .search-row input {
+      flex: 1;
+      padding: .65rem .75rem;
+      border-radius: .75rem;
+      border: 1px solid #ccc;
+      font-size: .95rem;
+    }
+    .search-row button {
+      padding: .6rem 1rem;
+      border-radius: .75rem;
+      border: none;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 600;
+      background: #111;
+      color: #f5f5f7;
+      transition: transform .08s ease, box-shadow .08s ease, opacity .15s ease;
+      white-space: nowrap;
+    }
+    .search-row button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0,0,0,.22);
+    }
+    .search-row button:active {
+      transform: translateY(0);
+      box-shadow: none;
+      opacity: .85;
+    }
+    .hint {
+      font-size: .8rem;
+      color: #555;
+    }
+    .status {
+      font-size: .85rem;
+      margin-bottom: .75rem;
+      color: #555;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: #fff;
+      border-radius: 1rem;
+      padding: 1rem;
+      border: 1px solid #eee;
+      box-shadow: 0 1px 4px rgba(0,0,0,.03);
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .75rem;
+      padding: .15rem .5rem;
+      border-radius: 999px;
+      background: #f1f1f5;
+      color: #444;
+      font-weight: 500;
+      text-transform: lowercase;
+    }
+    .pill span:first-child {
+      font-size: .8rem;
+    }
+    .objetivo {
+      font-size: .8rem;
+      color: #666;
+    }
+    .texto {
+      font-size: .86rem;
+      white-space: pre-wrap;
+      line-height: 1.4;
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: .5rem;
+      gap: .5rem;
+    }
+    .copy-btn {
+      border-radius: .75rem;
+      border: none;
+      padding: .4rem .8rem;
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #111;
+      color: #f5f5f7;
+    }
+    .copied-label {
+      font-size: .78rem;
+      color: #0a7a2f;
+    }
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.1rem; }
+      main { margin-top: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Respuestas rápidas · Mouty</h1>
+    <p>Escribe una palabra clave (ej. "información", "seguimiento", "precio") y copia el mensaje listo para WhatsApp.</p>
+  </header>
+  <main>
+    <p class="notice">Si ves este texto, el HTML está cargando correctamente. Si no ves resultados abajo, el problema es del JavaScript.</p>
+    <section class="search-box">
+      <label for="buscador">Buscar respuesta</label>
+      <div class="search-row">
+        <input id="buscador" type="text" placeholder="Ej. información, seguimiento, catálogo, precio…" />
+        <button id="limpiar">Limpiar</button>
+      </div>
+      <div class="hint">Tip: también puedes buscar por frases dentro del texto (ej. "sucursal Monterrey", "catálogo").</div>
+    </section>
+
+    <div id="status" class="status"></div>
+    <section id="resultados" class="grid"></section>
+  </main>
+
+  <script>
+    // Versión estable de los textos (sin caracteres de salto raros dentro del JS)
+    const RESPUESTAS = [
+      {
+        palabra: "información",
+        objetivo: "Envia de forma general la palabra catálogo, precios, modelos, info",
+        texto:
+"¡Hola! ✨ Gracias por escribirnos ✨💍🌙
+
+" +
+"Puedes descubrir nuestro catálogo y todas las personalizaciones hechas con amor aquí 👉 t.ly/dnY3t
+
+" +
+"Para ofrecerte una experiencia Mouty cálida y personalizada, además de poder hacer tu pedido, también puedes solicitar atención personalizada de nuestro equipo experto en anillos de compromiso.
+
+" +
+"💬 Escríbenos directamente a nuestro WhatsApp oficial:
+" +
+"✨ https://go.wa.link/mouty
+" +
+"📞 +52 33 2185 4388
+
+" +
+"Si lo prefieres, compártenos tu nombre y número, y nuestro equipo Mouty te contactará con toda la atención y cuidado que mereces 💍✨"
+      },
+      {
+        palabra: "seguimiento",
+        objetivo: "El cliente compartió sus datos, y se le dará seguimiento por parte del equipo",
+        texto:
+"¡Gracias por compartirnos tu número! ✨
+
+" +
+"Para darte la mejor atención, compartiremos tus datos con nuestro equipo experto en anillos de compromiso.
+" +
+"Ellos se pondrán en contacto contigo lo antes posible para ayudarte con todo el proceso y resolver cualquier duda que tengas 💍✨
+
+" +
+"De igual forma, si nos ayudas a estar atento al número que nos compartiste para que puedas recibir nuestro mensaje, te lo agradeceríamos mucho 🤍"
+      },
+      {
+        palabra: "modelo",
+        objetivo: "Precio específico sin ver imagen",
+        texto:
+"¡Hola! ✨
+" +
+"Gracias por escribirnos, es un verdadero gusto acompañarte en este proceso tan especial 💍
+
+" +
+"Para ayudarte con el precio, ¿nos confirmas por favor cuál modelo estás viendo en nuestra página o redes?
+
+" +
+"Si nos puedes mandar captura de pantalla o el nombre del modelo, con gusto te compartimos el precio, opciones de kilataje, piedra (diamante natural, diamante de laboratorio o circonia) y opciones de pago 💳✨"
+      },
+      {
+        palabra: "cierre",
+        objetivo: "Mensaje de cierre a mensajes de prospectos que ya no respondieron",
+        texto:
+"Gracias por escribirnos. Para cualquier otra duda que tengas en el futuro o cuando estés listo para continuar con tu anillo de compromiso, recuerda que aquí estamos para ti 💍✨
+
+" +
+"Puedes escribirnos nuevamente por este medio o directamente a nuestro WhatsApp oficial:
+" +
+"https://go.wa.link/mouty
+" +
+"📞 +52 33 2185 4388
+
+" +
+"Será un honor acompañarte cuando llegue el momento perfecto 🤍"
+      },
+      {
+        palabra: "latinoamerica",
+        objetivo: "Mensaje informativo hacia Latinoamérica",
+        texto:
+"¡Hola! Gracias por escribirnos. Por el momento nuestros envíos se realizan únicamente dentro de la República Mexicana 🇲🇽
+
+" +
+"Sin embargo, puedes realizar tu compra desde el extranjero usando una tarjeta bancaria internacional o métodos de pago aceptados en nuestra página, y enviar tu anillo a una dirección dentro de México (familiares, amigos o servicios de paquetería) 📦✨
+
+" +
+"Si en un futuro abrimos envíos directos a tu país, con gusto te lo haremos saber 🤍"
+      },
+      {
+        palabra: "catalogo",
+        objetivo: "Enviar catálogo en específico con invitación a WhatsApp",
+        texto:
+"✨ Puedes descubrir nuestro catálogo y todas las personalizaciones hechas con amor aquí:
+" +
+"👉 t.ly/dnY3t
+
+" +
+"Si deseas una atención personalizada para ayudarte a escoger el anillo ideal, también podemos apoyarte por WhatsApp 💬💍
+
+" +
+"Escríbenos aquí: https://go.wa.link/mouty
+" +
+"Será un gusto acompañarte en este momento tan especial ✨"
+      },
+      {
+        palabra: "ubicacion",
+        objetivo: "Sucursales, ubicación, dónde se encuentran",
+        texto:
+"¡Hola! Tenemos showroom en Guadalajara, Monterrey y Ciudad de México 🏙️💍
+
+" +
+"📍 Guadalajara: Gran Plaza Fashion Mall
+" +
+"📍 Monterrey: Punto Valle
+" +
+"📍 Ciudad de México: (especificar sucursal actual)
+
+" +
+"También puedes comprar en línea y recibir tu anillo en cualquier parte de la República Mexicana 🇲🇽✨
+
+" +
+"Si nos dices de qué ciudad nos escribes, te indicamos la sucursal más cercana 🤍"
+      },
+      {
+        palabra: "usa",
+        objetivo: "Envíos a Estados Unidos",
+        texto:
+"¡Hola! 👋
+" +
+"Debido a la temporada, nuestros envíos se encuentran disponibles únicamente dentro de la República Mexicana 🇲🇽
+
+" +
+"Si estás en Estados Unidos, puedes:
+" +
+"1️⃣ Comprar en línea y enviar tu anillo a una dirección en México (familiares o amigos).
+" +
+"2️⃣ Coordinar con alguien de confianza que pueda recibirlo y llevarlo contigo después ✨
+
+" +
+"En cuanto habilitemos envíos directos a USA, con gusto lo estaremos anunciando en nuestras redes y página oficial 🤍"
+      },
+      {
+        palabra: "atencion",
+        objetivo: "Si alguien quiere atención personalizada",
+        texto:
+"Para ofrecerte una experiencia Mouty cálida y personalizada, puedes escribirnos directamente a nuestro WhatsApp oficial:
+
+" +
+"💬 WhatsApp: https://go.wa.link/mouty
+" +
+"📞 Teléfono: +52 33 2185 4388
+
+" +
+"Ahí nuestro equipo experto en anillos de compromiso te ayudará paso a paso, resolverá todas tus dudas y te acompañará a elegir el anillo perfecto 💍✨"
+      },
+      {
+        palabra: "precio",
+        objetivo: "Mensaje que complementa la respuesta de 'modelo' para explicar precios",
+        texto:
+"¡Hola! 👋✨
+" +
+"Gracias por tu mensaje.
+" +
+"Te compartimos que el precio de cada modelo puede variar según:
+
+" +
+"• El kilataje del oro (10K, 14K, 18K).
+" +
+"• El tipo de piedra (circonia, diamante de laboratorio o diamante natural).
+" +
+"• La medida del anillo y personalizaciones especiales.
+
+" +
+"Si nos confirmas el modelo y el tipo de piedra que te interesa, con gusto te damos el precio exacto y opciones de pago, incluyendo meses sin intereses 💳💍"
+      }
+    ];
+
+    function normalizar(texto) {
+      return texto
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    const input = document.getElementById("buscador");
+    const limpiarBtn = document.getElementById("limpiar");
+    const resultados = document.getElementById("resultados");
+    const status = document.getElementById("status");
+
+    function filtrar() {
+      const q = normalizar(input.value.trim());
+      let lista;
+
+      if (!q) {
+        lista = RESPUESTAS;
+        status.textContent = "Mostrando todas las " + RESPUESTAS.length + " respuestas.";
+      } else {
+        lista = RESPUESTAS.filter(r => {
+          const blob = normalizar(r.palabra + " " + r.objetivo + " " + r.texto);
+          return blob.includes(q);
+        });
+        status.textContent = lista.length
+          ? "Encontramos " + lista.length + " resultado(s) para \"" + input.value.trim() + "\"."
+          : "No encontramos resultados para \"" + input.value.trim() + "\". Prueba con otra palabra.";
+      }
+
+      renderResultados(lista);
+    }
+
+    function renderResultados(lista) {
+      resultados.innerHTML = "";
+      lista.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const pill = document.createElement("div");
+        pill.className = "pill";
+        pill.innerHTML = "<span>🔎</span><span>" + item.palabra + "</span>";
+        card.appendChild(pill);
+
+        const objetivo = document.createElement("div");
+        objetivo.className = "objetivo";
+        objetivo.textContent = item.objetivo;
+        card.appendChild(objetivo);
+
+        const texto = document.createElement("div");
+        texto.className = "texto";
+        texto.textContent = item.texto;
+        card.appendChild(texto);
+
+        const footer = document.createElement("div");
+        footer.className = "card-footer";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "copy-btn";
+        copyBtn.textContent = "Copiar texto";
+        const copied = document.createElement("span");
+        copied.className = "copied-label";
+        copied.textContent = "";
+
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(item.texto);
+            copied.textContent = "Copiado ✅";
+            setTimeout(() => (copied.textContent = ""), 2000);
+          } catch (e) {
+            copied.textContent = "Error al copiar 😅";
+            setTimeout(() => (copied.textContent = ""), 2000);
+          }
+        });
+
+        footer.appendChild(copyBtn);
+        footer.appendChild(copied);
+        card.appendChild(footer);
+
+        resultados.appendChild(card);
+      });
+    }
+
+    input.addEventListener("input", filtrar);
+    limpiarBtn.addEventListener("click", () => {
+      input.value = "";
+      input.focus();
+      filtrar();
+    });
+
+    // Primera carga: mostrar todo
+    filtrar();
+  </script>
+</body>
+</html>
